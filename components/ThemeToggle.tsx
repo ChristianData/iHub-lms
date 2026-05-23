@@ -4,13 +4,17 @@ import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export function ThemeToggle() {
+  const [mounted, setMounted] = useState(false);
   const [theme, setTheme] = useState("light");
 
   useEffect(() => {
     const stored = window.localStorage.getItem("ihub-theme");
     const initial = stored || "light";
     document.documentElement.dataset.theme = initial;
-    queueMicrotask(() => setTheme(initial));
+    queueMicrotask(() => {
+      setTheme(initial);
+      setMounted(true);
+    });
   }, []);
 
   function toggleTheme() {
@@ -18,6 +22,10 @@ export function ThemeToggle() {
     setTheme(next);
     document.documentElement.dataset.theme = next;
     window.localStorage.setItem("ihub-theme", next);
+  }
+
+  if (!mounted) {
+    return null;
   }
 
   return (

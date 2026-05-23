@@ -29,6 +29,10 @@ async function main() {
   await prisma.attendanceSession.deleteMany();
   await prisma.submission.deleteMany();
   await prisma.assessment.deleteMany();
+  await prisma.courseContent.deleteMany();
+  await prisma.broadcastRead.deleteMany();
+  await prisma.courseRequest.deleteMany();
+  await prisma.managerApprovalRequest.deleteMany();
   await prisma.lesson.deleteMany();
   await prisma.enrollment.deleteMany();
   await prisma.broadcast.deleteMany();
