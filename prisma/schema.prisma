@@ -1,0 +1,340 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  INSTRUCTOR
+  STUDENT
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum PaymentStatus {
+  FULL
+  PARTIAL
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  DROPPED
+  COMPLETED
+}
+
+enum CourseStatus {
+  ACTIVE
+  PLANNING
+  COMPLETED
+}
+
+enum AssessmentStatus {
+  DRAFT
+  OPEN
+  SCHEDULED
+  CLOSED
+}
+
+enum SubmissionStatus {
+  NOT_STARTED
+  SUBMITTED
+  GRADED
+}
+
+enum BroadcastStatus {
+  DRAFT
+  SCHEDULED
+  SENT
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+}
+
+model User {
+  id               String             @id @default(cuid())
+  userId           String?            @unique
+  name             String
+  email            String             @unique
+  username         String             @unique
+  passwordHash     String
+  role             Role
+  status           UserStatus         @default(ACTIVE)
+  contactNumber    String?
+  gender           String?
+  country          String?
+  city             String?
+  educationLevel   String?
+  profilePicture   String?
+  bio              String?
+  paymentStatus    PaymentStatus?
+  cohort           String?
+  mustChangePassword Boolean           @default(false)
+  focus            String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  teachingCourses  Course[]           @relation("InstructorCourses")
+  enrollments      Enrollment[]
+  attendance       AttendanceRecord[]
+  recordedAttendance AttendanceRecord[] @relation("AttendanceRecorder")
+  submissions      Submission[]
+  broadcasts       Broadcast[]        @relation("BroadcastAuthor")
+  posts            Post[]             @relation("PostAuthor")
+  uploadedContent  CourseContent[]    @relation("ContentUploader")
+  createdAssessments Assessment[]      @relation("AssessmentCreator")
+  broadcastReads   BroadcastRead[]
+  courseRequests   CourseRequest[]
+  managerRequests  ManagerApprovalRequest[] @relation("ManagerApprovalRequester")
+  reviewedRequests ManagerApprovalRequest[] @relation("ManagerApprovalReviewer")
+}
+
+model Course {
+  id             String             @id @default(cuid())
+  code           String             @unique
+  title          String
+  description    String
+  status         CourseStatus       @default(PLANNING)
+  initialCoursePassword String?
+  allowAddRequests Boolean          @default(true)
+  allowDropRequests Boolean         @default(true)
+  instructorId   String?
+  instructor     User?              @relation("InstructorCourses", fields: [instructorId], references: [id])
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  enrollments    Enrollment[]
+  lessons        Lesson[]
+  assessments    Assessment[]
+  attendance     AttendanceSession[]
+  content        CourseContent[]
+  broadcasts     Broadcast[]
+  courseRequests CourseRequest[]
+}
+
+model CourseContent {
+  id           String   @id @default(cuid())
+  title        String
+  type         String
+  url          String
+  fileName     String?
+  courseId     String
+  uploadedById String
+  createdAt    DateTime @default(now())
+  course       Course   @relation(fields: [courseId], references: [id])
+  uploadedBy   User     @relation("ContentUploader", fields: [uploadedById], references: [id])
+}
+
+model Enrollment {
+  id         String   @id @default(cuid())
+  studentId  String
+  courseId   String
+  status     EnrollmentStatus @default(ACTIVE)
+  createdAt  DateTime @default(now())
+  student    User     @relation(fields: [studentId], references: [id])
+  course     Course   @relation(fields: [courseId], references: [id])
+
+  @@unique([studentId, courseId])
+}
+
+model Lesson {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  order     Int      @default(0)
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AttendanceSession {
+  id        String             @id @default(cuid())
+  title     String
+  date      DateTime
+  courseId  String
+  course    Course             @relation(fields: [courseId], references: [id])
+  records   AttendanceRecord[]
+}
+
+model AttendanceRecord {
+  id           String           @id @default(cuid())
+  sessionId    String
+  studentId    String
+  studentName  String
+  status       AttendanceStatus @default(PRESENT)
+  recordedById String?
+  recordedAt   DateTime         @default(now())
+  session      AttendanceSession @relation(fields: [sessionId], references: [id])
+  student      User             @relation(fields: [studentId], references: [id])
+  recordedBy   User?            @relation("AttendanceRecorder", fields: [recordedById], references: [id])
+
+  @@unique([sessionId, studentId])
+}
+
+model Assessment {
+  id          String           @id @default(cuid())
+  title       String
+  description String
+  startDate   DateTime?
+  dueDate     DateTime
+  status      AssessmentStatus @default(DRAFT)
+  courseId    String
+  createdById String?
+  course      Course           @relation(fields: [courseId], references: [id])
+  createdBy   User?            @relation("AssessmentCreator", fields: [createdById], references: [id])
+  questions   AssessmentQuestion[]
+  submissions Submission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model AssessmentQuestion {
+  id           String             @id @default(cuid())
+  assessmentId String
+  prompt       String
+  points       Int                @default(1)
+  order        Int                @default(0)
+  assessment   Assessment         @relation(fields: [assessmentId], references: [id])
+  options      AssessmentOption[]
+  answers      SubmissionAnswer[]
+}
+
+model AssessmentOption {
+  id         String               @id @default(cuid())
+  questionId String
+  text       String
+  isCorrect  Boolean              @default(false)
+  order      Int                  @default(0)
+  question   AssessmentQuestion   @relation(fields: [questionId], references: [id])
+  answers    SubmissionAnswer[]
+}
+
+model Submission {
+  id           String           @id @default(cuid())
+  assessmentId String
+  studentId    String
+  studentName  String?
+  studentUserId String?
+  status       SubmissionStatus @default(NOT_STARTED)
+  score        Int?
+  totalPoints   Int?
+  feedback     String?
+  submittedAt  DateTime?
+  assessment   Assessment       @relation(fields: [assessmentId], references: [id])
+  student      User             @relation(fields: [studentId], references: [id])
+  answers      SubmissionAnswer[]
+
+  @@unique([assessmentId, studentId])
+}
+
+model SubmissionAnswer {
+  id           String             @id @default(cuid())
+  submissionId String
+  questionId   String
+  optionId     String
+  isCorrect    Boolean            @default(false)
+  pointsAwarded Int               @default(0)
+  submission   Submission         @relation(fields: [submissionId], references: [id])
+  question     AssessmentQuestion @relation(fields: [questionId], references: [id])
+  option       AssessmentOption   @relation(fields: [optionId], references: [id])
+
+  @@unique([submissionId, questionId])
+}
+
+model Broadcast {
+  id        String          @id @default(cuid())
+  title     String
+  message   String
+  audience  String
+  attachmentUrl String?
+  attachmentType String?
+  courseId  String?
+  status    BroadcastStatus @default(DRAFT)
+  authorId  String
+  course    Course?         @relation(fields: [courseId], references: [id])
+  author    User            @relation("BroadcastAuthor", fields: [authorId], references: [id])
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @default(now()) @updatedAt
+  reads     BroadcastRead[]
+}
+
+model BroadcastRead {
+  id          String    @id @default(cuid())
+  broadcastId String
+  userId      String
+  readAt      DateTime  @default(now())
+  broadcast   Broadcast @relation(fields: [broadcastId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+
+  @@unique([broadcastId, userId])
+}
+
+enum CourseRequestType {
+  ADD
+  DROP
+}
+
+enum CourseRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ManagerApprovalType {
+  DELETE_INSTRUCTOR
+}
+
+enum ManagerApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model CourseRequest {
+  id        String              @id @default(cuid())
+  studentId String
+  courseId  String
+  type      CourseRequestType
+  reason    String
+  status    CourseRequestStatus @default(PENDING)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @default(now()) @updatedAt
+  student   User                @relation(fields: [studentId], references: [id])
+  course    Course              @relation(fields: [courseId], references: [id])
+}
+
+model ManagerApprovalRequest {
+  id           String                @id @default(cuid())
+  type         ManagerApprovalType
+  status       ManagerApprovalStatus @default(PENDING)
+  managerId    String
+  targetUserId String?
+  targetName   String
+  targetUserIdLabel String?
+  reason       String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @default(now()) @updatedAt
+  manager      User                  @relation("ManagerApprovalRequester", fields: [managerId], references: [id])
+  reviewedBy   User?                 @relation("ManagerApprovalReviewer", fields: [reviewedById], references: [id])
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  title     String
+  excerpt   String
+  content   String
+  published Boolean  @default(false)
+  authorId  String
+  author    User     @relation("PostAuthor", fields: [authorId], references: [id])
+  createdAt DateTime @default(now())
+}
