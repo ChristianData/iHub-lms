@@ -3,6 +3,8 @@ import { Brand } from "@/components/Brand";
 import { prisma } from "@/lib/prisma";
 import { publicNavigation } from "@/lib/navigation";
 
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const [courses, posts] = await Promise.all([
     prisma.course.findMany({ where: { status: { in: ["ACTIVE", "PLANNING"] } }, take: 4 }),
