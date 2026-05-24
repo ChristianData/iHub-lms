@@ -8,7 +8,7 @@ import { requireUser } from "@/lib/session";
 type BroadcastEditPageProps = { params: Promise<{ id: string }> };
 
 export default async function AdminBroadcastEditPage({ params }: BroadcastEditPageProps) {
-  const user = await requireUser(["ADMIN", "MANAGER"]);
+  const user = await requireUser(["ADMIN", "SENIOR_MANAGER", "FINANCE_ADMIN", "MANAGER"]);
   const { id } = await params;
   const [post, courses] = await Promise.all([
     prisma.broadcast.findUnique({

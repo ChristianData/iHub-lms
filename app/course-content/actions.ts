@@ -6,6 +6,7 @@ import path from "path";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
+import { idPrefixes, nextSystemId } from "@/lib/systemIds";
 
 async function requireCourseManager(courseId: string) {
   const user = await requireUser(["ADMIN", "MANAGER", "INSTRUCTOR"]);
@@ -60,6 +61,7 @@ export async function createCourseContentAction(formData: FormData) {
     await writeFile(filePath, bytes);
     await prisma.courseContent.create({
       data: {
+        publicId: await nextSystemId(idPrefixes.COURSE_CONTENT),
         title,
         type: "PDF",
         url: `/uploads/course-content/${fileName}`,
@@ -71,6 +73,7 @@ export async function createCourseContentAction(formData: FormData) {
   } else if (linkUrl) {
     await prisma.courseContent.create({
       data: {
+        publicId: await nextSystemId(idPrefixes.COURSE_CONTENT),
         title,
         type: "LINK",
         url: linkUrl,

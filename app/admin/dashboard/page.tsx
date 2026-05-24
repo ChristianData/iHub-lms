@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 
 export default async function AdminDashboardPage() {
-  const user = await requireUser(["ADMIN", "MANAGER"]);
+  const user = await requireUser(["ADMIN", "SENIOR_MANAGER", "FINANCE_ADMIN", "MANAGER"]);
   const [activeCourses, students, instructors, attendanceTotal, attendancePresent, assessments, posts] =
     await Promise.all([
       prisma.course.count({ where: { status: "ACTIVE" } }),

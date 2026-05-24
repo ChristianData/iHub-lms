@@ -8,11 +8,11 @@ import { Prisma, Role } from "@prisma/client";
 type AdminBroadcastsPageProps = { searchParams?: Promise<{ filter?: string }> };
 
 export default async function AdminBroadcastsPage({ searchParams }: AdminBroadcastsPageProps) {
-  const user = await requireUser(["ADMIN", "MANAGER"]);
+  const user = await requireUser(["ADMIN", "SENIOR_MANAGER", "FINANCE_ADMIN", "MANAGER"]);
   const filter = (await searchParams)?.filter || "all";
   const where: Prisma.BroadcastWhereInput =
     filter === "admin"
-      ? { author: { role: { in: [Role.ADMIN, Role.MANAGER] } } }
+      ? { author: { role: { in: [Role.ADMIN, Role.SENIOR_MANAGER, Role.FINANCE_ADMIN, Role.MANAGER] } } }
       : filter === "course"
         ? { courseId: { not: null } }
         : {};

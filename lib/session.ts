@@ -120,6 +120,14 @@ export function defaultDashboardForRole(role: Role) {
     return "/admin/dashboard";
   }
 
+  if (role === "SENIOR_MANAGER") {
+    return "/admin/dashboard";
+  }
+
+  if (role === "FINANCE_ADMIN") {
+    return "/admin/finance";
+  }
+
   if (role === "MANAGER") {
     return "/admin/dashboard";
   }

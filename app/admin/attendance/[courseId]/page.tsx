@@ -10,7 +10,7 @@ type CourseAttendancePageProps = {
 };
 
 export default async function AdminCourseAttendancePage({ params }: CourseAttendancePageProps) {
-  const user = await requireUser(["ADMIN", "MANAGER"]);
+  const user = await requireUser(["ADMIN", "SENIOR_MANAGER", "FINANCE_ADMIN", "MANAGER"]);
   const { courseId } = await params;
   const course = await prisma.course.findFirst({
     where: { id: courseId, status: "ACTIVE" },

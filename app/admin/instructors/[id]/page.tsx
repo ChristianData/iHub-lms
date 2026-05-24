@@ -10,7 +10,7 @@ type InstructorDetailsPageProps = {
 };
 
 export default async function InstructorDetailsPage({ params }: InstructorDetailsPageProps) {
-  const user = await requireUser(["ADMIN", "MANAGER"]);
+  const user = await requireUser(["ADMIN", "SENIOR_MANAGER", "FINANCE_ADMIN", "MANAGER"]);
   const { id } = await params;
   const instructor = await prisma.user.findFirst({
     where: { id, role: "INSTRUCTOR" },

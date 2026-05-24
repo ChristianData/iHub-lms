@@ -2,7 +2,6 @@ import {
   bulkCourseAction,
   bulkInstructorAction,
   bulkStudentAction,
-  deleteCourseAction,
   deleteInstructorAction,
   deleteStudentAction,
 } from "@/app/admin/actions";
@@ -17,6 +16,7 @@ type Option = {
 
 type AdminCourse = {
   id: string;
+  publicId: string | null;
   code: string;
   title: string;
   description: string;
@@ -78,6 +78,7 @@ export function AdminCoursesTable({
         <thead>
           <tr>
             <th>Select</th>
+            <th>System ID</th>
             <th>Course Code</th>
             <th>Course</th>
             <th>Instructor</th>
@@ -99,6 +100,7 @@ export function AdminCoursesTable({
                   value={course.id}
                 />
               </td>
+              <td>{course.publicId || "Pending"}</td>
               <td>{course.code}</td>
               <td>{course.title}</td>
               <td>{course.instructor?.name || "Unassigned"}</td>
@@ -115,15 +117,6 @@ export function AdminCoursesTable({
                   <Link className="button compact" href={`/admin/courses/${course.id}`}>
                     Edit
                   </Link>
-                  <form action={deleteCourseAction}>
-                    <input name="id" type="hidden" value={course.id} />
-                    <ConfirmSubmitButton
-                      className="button danger compact"
-                      message={`Are you sure you want to delete "${course.title}"? This action cannot be undone.`}
-                    >
-                      Delete
-                    </ConfirmSubmitButton>
-                  </form>
                 </div>
               </td>
             </tr>

@@ -5,6 +5,7 @@ import { formatDate, formatStatus } from "@/lib/lms";
 
 type AssessmentSummary = {
   id: string;
+  publicId: string | null;
   title: string;
   status: string;
   createdAt: Date;
@@ -46,6 +47,7 @@ export function AssessmentSummaryTable({
           <thead>
             <tr>
               <th>Assessment</th>
+              <th>System ID</th>
               <th>Course</th>
               <th>Created by</th>
               <th>Questions</th>
@@ -76,6 +78,7 @@ export function AssessmentSummaryTable({
               return (
                 <tr key={assessment.id}>
                   <td>{assessment.title}</td>
+                  <td>{assessment.publicId || "Pending"}</td>
                   <td>{assessment.course.title}</td>
                   <td>{assessment.createdBy?.name || "Unknown"}</td>
                   <td>{assessment.questions.length}</td>

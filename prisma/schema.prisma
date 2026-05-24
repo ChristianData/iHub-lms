@@ -9,6 +9,8 @@ datasource db {
 
 enum Role {
   ADMIN
+  SENIOR_MANAGER
+  FINANCE_ADMIN
   MANAGER
   INSTRUCTOR
   STUDENT
@@ -60,6 +62,44 @@ enum AttendanceStatus {
   ABSENT
 }
 
+enum CohortStudentStatus {
+  PENDING
+  COMPLETED
+}
+
+enum FinanceCurrency {
+  LD
+  USD
+}
+
+enum FinancePurpose {
+  TRAINING
+  ADMIN
+  OTHER
+}
+
+enum TrainingPaymentType {
+  FULL_PAYMENT
+  PART_PAYMENT
+}
+
+enum ExpenseStatus {
+  PENDING
+  PARTIALLY_APPROVED
+  APPROVED
+  REJECTED
+}
+
+enum ExpenseDecision {
+  APPROVED
+  REJECTED
+}
+
+enum FinanceTransactionType {
+  CASH_IN
+  CASH_OUT
+}
+
 model User {
   id               String             @id @default(cuid())
   userId           String?            @unique
@@ -78,6 +118,7 @@ model User {
   bio              String?
   paymentStatus    PaymentStatus?
   cohort           String?
+  cohortId         String?
   mustChangePassword Boolean           @default(false)
   focus            String?
   createdAt        DateTime           @default(now())
@@ -95,10 +136,23 @@ model User {
   courseRequests   CourseRequest[]
   managerRequests  ManagerApprovalRequest[] @relation("ManagerApprovalRequester")
   reviewedRequests ManagerApprovalRequest[] @relation("ManagerApprovalReviewer")
+  cohortRecord     Cohort?            @relation(fields: [cohortId], references: [id])
+  cohortMemberships CohortStudent[]
+  cashIns          CashIn[]            @relation("CashInRecorder")
+  expenseRequests  ExpenseRequest[]    @relation("ExpenseRequester")
+  expenseApprovals ExpenseApproval[]   @relation("ExpenseApprover")
+  financeTransactions FinanceTransaction[] @relation("FinanceTransactionCreator")
+}
+
+model SystemCounter {
+  prefix    String   @id
+  nextValue Int      @default(10001)
+  updatedAt DateTime @updatedAt
 }
 
 model Course {
   id             String             @id @default(cuid())
+  publicId       String?            @unique
   code           String             @unique
   title          String
   description    String
@@ -117,10 +171,139 @@ model Course {
   content        CourseContent[]
   broadcasts     Broadcast[]
   courseRequests CourseRequest[]
+  cohorts        CohortCourse[]
+  cashIns        CashIn[]
+  financeTransactions FinanceTransaction[]
+}
+
+model Cohort {
+  id        String         @id @default(cuid())
+  publicId  String?        @unique
+  name      String         @unique
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean        @default(true)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  students  User[]
+  courses   CohortCourse[]
+  memberships CohortStudent[]
+  cashIns   CashIn[]
+  expenses  ExpenseRequest[]
+  financeTransactions FinanceTransaction[]
+}
+
+model CohortCourse {
+  id       String @id @default(cuid())
+  cohortId String
+  courseId String
+  cohort   Cohort @relation(fields: [cohortId], references: [id])
+  course   Course @relation(fields: [courseId], references: [id])
+
+  @@unique([cohortId, courseId])
+}
+
+model CohortStudent {
+  id        String              @id @default(cuid())
+  publicId  String?             @unique
+  cohortId  String
+  studentId String
+  status    CohortStudentStatus @default(PENDING)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+  cohort    Cohort              @relation(fields: [cohortId], references: [id])
+  student   User                @relation(fields: [studentId], references: [id])
+
+  @@unique([cohortId, studentId])
+}
+
+model CashIn {
+  id            String              @id @default(cuid())
+  publicId      String?             @unique
+  currency      FinanceCurrency
+  payerName     String
+  purpose       FinancePurpose
+  description   String
+  amount        Decimal             @db.Decimal(12, 2)
+  amountWords   String
+  paymentType   TrainingPaymentType?
+  cohortId      String?
+  courseId      String?
+  recordedById  String
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  cohort        Cohort?             @relation(fields: [cohortId], references: [id])
+  course        Course?             @relation(fields: [courseId], references: [id])
+  recordedBy    User                @relation("CashInRecorder", fields: [recordedById], references: [id])
+  transaction   FinanceTransaction?
+}
+
+model ExpenseRequest {
+  id              String            @id @default(cuid())
+  publicId        String?           @unique
+  purpose         FinancePurpose
+  description     String
+  cohortId        String?
+  requestedById   String
+  status          ExpenseStatus     @default(PENDING)
+  rejectionReason String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  cohort          Cohort?           @relation(fields: [cohortId], references: [id])
+  requestedBy     User              @relation("ExpenseRequester", fields: [requestedById], references: [id])
+  items           ExpenseItem[]
+  approvals       ExpenseApproval[]
+  transactions    FinanceTransaction[]
+}
+
+model ExpenseItem {
+  id        String          @id @default(cuid())
+  publicId  String?         @unique
+  requestId String
+  itemName  String
+  currency  FinanceCurrency
+  amount    Decimal         @db.Decimal(12, 2)
+  request   ExpenseRequest  @relation(fields: [requestId], references: [id])
+}
+
+model ExpenseApproval {
+  id         String          @id @default(cuid())
+  publicId   String?         @unique
+  requestId  String
+  approverId String
+  decision   ExpenseDecision
+  comment    String?
+  createdAt  DateTime        @default(now())
+  request    ExpenseRequest  @relation(fields: [requestId], references: [id])
+  approver   User            @relation("ExpenseApprover", fields: [approverId], references: [id])
+
+  @@unique([requestId, approverId])
+}
+
+model FinanceTransaction {
+  id               String                 @id @default(cuid())
+  publicId         String?                @unique
+  type             FinanceTransactionType
+  currency         FinanceCurrency
+  amount           Decimal                @db.Decimal(12, 2)
+  purpose          FinancePurpose
+  description      String
+  cohortId         String?
+  courseId         String?
+  cashInId         String?                @unique
+  expenseRequestId String?
+  createdById      String
+  createdAt        DateTime               @default(now())
+  cohort           Cohort?                @relation(fields: [cohortId], references: [id])
+  course           Course?                @relation(fields: [courseId], references: [id])
+  cashIn           CashIn?                @relation(fields: [cashInId], references: [id])
+  expenseRequest   ExpenseRequest?        @relation(fields: [expenseRequestId], references: [id])
+  createdBy        User                   @relation("FinanceTransactionCreator", fields: [createdById], references: [id])
 }
 
 model CourseContent {
   id           String   @id @default(cuid())
+  publicId     String?  @unique
   title        String
   type         String
   url          String
@@ -134,6 +317,7 @@ model CourseContent {
 
 model Enrollment {
   id         String   @id @default(cuid())
+  publicId   String?  @unique
   studentId  String
   courseId   String
   status     EnrollmentStatus @default(ACTIVE)
@@ -146,6 +330,7 @@ model Enrollment {
 
 model Lesson {
   id        String   @id @default(cuid())
+  publicId  String?  @unique
   title     String
   content   String
   order     Int      @default(0)
@@ -157,6 +342,7 @@ model Lesson {
 
 model AttendanceSession {
   id        String             @id @default(cuid())
+  publicId  String?            @unique
   title     String
   date      DateTime
   courseId  String
@@ -166,6 +352,7 @@ model AttendanceSession {
 
 model AttendanceRecord {
   id           String           @id @default(cuid())
+  publicId     String?          @unique
   sessionId    String
   studentId    String
   studentName  String
@@ -181,6 +368,7 @@ model AttendanceRecord {
 
 model Assessment {
   id          String           @id @default(cuid())
+  publicId    String?          @unique
   title       String
   description String
   startDate   DateTime?
@@ -198,6 +386,7 @@ model Assessment {
 
 model AssessmentQuestion {
   id           String             @id @default(cuid())
+  publicId     String?            @unique
   assessmentId String
   prompt       String
   points       Int                @default(1)
@@ -209,6 +398,7 @@ model AssessmentQuestion {
 
 model AssessmentOption {
   id         String               @id @default(cuid())
+  publicId   String?              @unique
   questionId String
   text       String
   isCorrect  Boolean              @default(false)
@@ -219,6 +409,7 @@ model AssessmentOption {
 
 model Submission {
   id           String           @id @default(cuid())
+  publicId     String?          @unique
   assessmentId String
   studentId    String
   studentName  String?
@@ -237,6 +428,7 @@ model Submission {
 
 model SubmissionAnswer {
   id           String             @id @default(cuid())
+  publicId     String?            @unique
   submissionId String
   questionId   String
   optionId     String
@@ -251,6 +443,7 @@ model SubmissionAnswer {
 
 model Broadcast {
   id        String          @id @default(cuid())
+  publicId  String?         @unique
   title     String
   message   String
   audience  String
@@ -268,6 +461,7 @@ model Broadcast {
 
 model BroadcastRead {
   id          String    @id @default(cuid())
+  publicId    String?   @unique
   broadcastId String
   userId      String
   readAt      DateTime  @default(now())
@@ -300,6 +494,7 @@ enum ManagerApprovalStatus {
 
 model CourseRequest {
   id        String              @id @default(cuid())
+  publicId  String?             @unique
   studentId String
   courseId  String
   type      CourseRequestType
@@ -313,6 +508,7 @@ model CourseRequest {
 
 model ManagerApprovalRequest {
   id           String                @id @default(cuid())
+  publicId     String?               @unique
   type         ManagerApprovalType
   status       ManagerApprovalStatus @default(PENDING)
   managerId    String
@@ -330,6 +526,7 @@ model ManagerApprovalRequest {
 
 model Post {
   id        String   @id @default(cuid())
+  publicId  String?  @unique
   title     String
   excerpt   String
   content   String

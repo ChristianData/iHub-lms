@@ -8,7 +8,7 @@ import { requireUser } from "@/lib/session";
 type Props = { params: Promise<{ id: string }> };
 
 export default async function StudentDetailsPage({ params }: Props) {
-  const user = await requireUser(["ADMIN", "MANAGER"]);
+  const user = await requireUser(["ADMIN", "SENIOR_MANAGER", "FINANCE_ADMIN", "MANAGER"]);
   const { id } = await params;
   const student = await prisma.user.findFirst({
     where: { id, role: "STUDENT" },

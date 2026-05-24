@@ -17,13 +17,13 @@ export default async function StudentBroadcastsPage({ searchParams }: StudentBro
   const broadcasts = await prisma.broadcast.findMany({
     where: {
       AND: [
-        filter === "admin" ? { author: { role: { in: [Role.ADMIN, Role.MANAGER] } } } : {},
+        filter === "admin" ? { author: { role: { in: [Role.ADMIN, Role.SENIOR_MANAGER, Role.MANAGER] } } } : {},
         filter === "course" ? { courseId: { not: null } } : {},
         {
           OR: [
-            { author: { role: { in: [Role.ADMIN, Role.MANAGER] } }, courseId: null },
-            { author: { role: { in: [Role.ADMIN, Role.MANAGER] } }, audience: "All users" },
-            { author: { role: { in: [Role.ADMIN, Role.MANAGER] } }, audience: "Students" },
+            { author: { role: { in: [Role.ADMIN, Role.SENIOR_MANAGER, Role.MANAGER] } }, courseId: null },
+            { author: { role: { in: [Role.ADMIN, Role.SENIOR_MANAGER, Role.MANAGER] } }, audience: "All users" },
+            { author: { role: { in: [Role.ADMIN, Role.SENIOR_MANAGER, Role.MANAGER] } }, audience: "Students" },
             { courseId: { in: courseIds } }
           ]
         }

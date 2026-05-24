@@ -1,9 +1,10 @@
-import { StudentCsvTools, StudentForm } from "@/components/AdminForms";
 import { AdminStudentsTable } from "@/components/AdminTables";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { EnrollmentChart } from "@/components/EnrollmentChart";
 import { Stats } from "@/components/PageBlocks";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
+import Link from "next/link";
 
 type AdminStudentsPageProps = {
   searchParams?: Promise<{
@@ -16,11 +17,12 @@ type AdminStudentsPageProps = {
     imported?: string;
     failed?: string;
     errors?: string;
+    error?: string;
   }>;
 };
 
 export default async function AdminStudentsPage({ searchParams }: AdminStudentsPageProps) {
-  const user = await requireUser(["ADMIN", "MANAGER"]);
+  const user = await requireUser(["ADMIN", "SENIOR_MANAGER", "FINANCE_ADMIN", "MANAGER"]);
   const filters = (await searchParams) || {};
   const studentWhere = {
     role: "STUDENT" as const,
@@ -29,7 +31,8 @@ export default async function AdminStudentsPage({ searchParams }: AdminStudentsP
           OR: [
             { name: { contains: filters.search } },
             { email: { contains: filters.search } },
-            { username: { contains: filters.search } }
+            { username: { contains: filters.search } },
+            { userId: { contains: filters.search } }
           ]
         }
       : {}),
@@ -38,7 +41,7 @@ export default async function AdminStudentsPage({ searchParams }: AdminStudentsP
     ...(filters.education ? { educationLevel: filters.education } : {}),
     ...(filters.course ? { enrollments: { some: { courseId: filters.course } } } : {})
   };
-  const [students, enrolled, cohorts, attendanceTotal, attendancePresent, courses] = await Promise.all([
+  const [students, enrolled, cohorts, activeCohorts, attendanceTotal, attendancePresent, courses, enrollments] = await Promise.all([
     prisma.user.findMany({
       where: studentWhere,
       orderBy: { name: "asc" },
@@ -47,32 +50,59 @@ export default async function AdminStudentsPage({ searchParams }: AdminStudentsP
       }
     }),
     prisma.user.count({ where: { role: "STUDENT" } }),
-    prisma.course.count({ where: { status: "ACTIVE" } }),
+    prisma.cohort.findMany({ orderBy: [{ isActive: "desc" }, { name: "asc" }] }),
+    prisma.cohort.count({ where: { isActive: true } }),
     prisma.attendanceRecord.count(),
     prisma.attendanceRecord.count({ where: { status: "PRESENT" } }),
-    prisma.course.findMany({ orderBy: { title: "asc" } })
+    prisma.course.findMany({ orderBy: { title: "asc" } }),
+    prisma.enrollment.findMany({
+      where: { status: "ACTIVE" },
+      include: {
+        course: { select: { id: true, title: true } },
+        student: { select: { cohortId: true, cohort: true, cohortRecord: { select: { name: true } } } }
+      }
+    })
   ]);
   const attendance = attendanceTotal
     ? `${Math.round((attendancePresent / attendanceTotal) * 100)}%`
     : "No records";
 
+  const chartMap = new Map<string, {
+    courseId: string;
+    courseTitle: string;
+    cohortId: string | null;
+    cohortName: string;
+    students: number;
+  }>();
+  enrollments.forEach((enrollment) => {
+    const cohortName = enrollment.student.cohortRecord?.name || enrollment.student.cohort || "Unassigned cohort";
+    const key = `${enrollment.courseId}:${enrollment.student.cohortId || cohortName}`;
+    const current = chartMap.get(key);
+    if (current) {
+      current.students += 1;
+    } else {
+      chartMap.set(key, {
+        courseId: enrollment.course.id,
+        courseTitle: enrollment.course.title,
+        cohortId: enrollment.student.cohortId,
+        cohortName,
+        students: 1
+      });
+    }
+  });
+
   return (
     <DashboardLayout currentPath="/admin/students" role={user.role} title="Admin students" user={user}>
       <h1 className="page-title">Students</h1>
-      <StudentForm courses={courses.map((course) => ({ id: course.id, label: course.title }))} />
-      <StudentCsvTools />
-      {filters.totalRows ? (
-        <section className="card form-grid">
-          <h2>Import summary</h2>
-          <p>Total rows uploaded: {filters.totalRows}</p>
-          <p>Successfully imported students: {filters.imported || 0}</p>
-          <p>Failed rows: {filters.failed || 0}</p>
-          {filters.errors ? <p className="form-error">{filters.errors}</p> : null}
-        </section>
-      ) : null}
+      {filters.error ? <p className="form-error">{filters.error}</p> : null}
+      <EnrollmentChart rows={Array.from(chartMap.values())} cohorts={cohorts} />
+      <div className="action-strip">
+        <Link className="button" href="/admin/students/enroll">Enroll New Student</Link>
+        <Link className="button secondary" href="/admin/reports/enrollment">Enrollment Reports</Link>
+      </div>
       <form className="card form-grid">
         <h2>Search and filter records</h2>
-        <input name="search" placeholder="Search by name, email, or username" defaultValue={filters.search || ""} />
+        <input name="search" placeholder="Search by name, email, username, or ID" defaultValue={filters.search || ""} />
         <select name="course" defaultValue={filters.course || ""}>
           <option value="">All courses</option>
           {courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
@@ -85,7 +115,7 @@ export default async function AdminStudentsPage({ searchParams }: AdminStudentsP
       <Stats
         items={[
           { label: "Enrolled", value: enrolled },
-          { label: "Active cohorts", value: cohorts },
+          { label: "Active cohorts", value: activeCohorts },
           { label: "Average attendance", value: attendance },
           { label: "At risk", value: 0 }
         ]}

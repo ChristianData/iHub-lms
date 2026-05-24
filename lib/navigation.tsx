@@ -1,13 +1,11 @@
 import {
   BookOpen,
   ClipboardCheck,
+  CircleDollarSign,
   GraduationCap,
   LayoutDashboard,
-  Megaphone,
   Mail,
   Newspaper,
-  UserCircle,
-  Presentation,
   ShieldCheck,
   Users
 } from "lucide-react";
@@ -24,43 +22,61 @@ export type NavItem = {
 export const roleNavigation: Record<UserRole, NavItem[]> = {
   admin: [
     { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/admin/users", label: "Users", icon: Users },
     { href: "/admin/courses", label: "Courses", icon: BookOpen },
-    {
-      href: "/admin/users",
-      label: "Users",
-      icon: Users,
-      children: [
-        { href: "/admin/managers", label: "Managers", icon: ShieldCheck, managerHidden: true },
-        { href: "/admin/instructors", label: "Instructors", icon: Presentation },
-        { href: "/admin/students", label: "Students", icon: GraduationCap }
-      ]
-    },
+    { href: "/admin/cohorts", label: "Cohorts", icon: GraduationCap },
+    { href: "/admin/attendance", label: "Attendance", icon: Users },
+    { href: "/admin/assessments", label: "Assessments", icon: ClipboardCheck },
     {
       href: "/admin/approvals",
       label: "Approvals",
       icon: ShieldCheck,
       children: [
         { href: "/admin/course-requests", label: "Add/Drop Requests", icon: ClipboardCheck },
-        { href: "/admin/manager-approvals", label: "Manager Approvals", icon: ShieldCheck }
+        { href: "/admin/manager-approvals", label: "Manager Approvals", icon: ShieldCheck },
+        { href: "/admin/finance/expenses", label: "Expense Approvals", icon: CircleDollarSign }
       ]
     },
+    { href: "/admin/finance", label: "Finance", icon: CircleDollarSign }
+  ],
+  senior_manager: [
+    { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/admin/users", label: "Users", icon: Users },
+    { href: "/admin/courses", label: "Courses", icon: BookOpen },
+    { href: "/admin/cohorts", label: "Cohorts", icon: GraduationCap },
     { href: "/admin/attendance", label: "Attendance", icon: Users },
     { href: "/admin/assessments", label: "Assessments", icon: ClipboardCheck },
-    { href: "/admin/broadcasts", label: "Broadcasts", icon: Megaphone },
-    { href: "/profile", label: "My Profile", icon: UserCircle }
+    {
+      href: "/admin/approvals",
+      label: "Approvals",
+      icon: ShieldCheck,
+      children: [
+        { href: "/admin/course-requests", label: "Add/Drop Requests", icon: ClipboardCheck },
+        { href: "/admin/manager-approvals", label: "Manager Approvals", icon: ShieldCheck },
+        { href: "/admin/finance/expenses", label: "Expense Approvals", icon: CircleDollarSign }
+      ]
+    },
+    { href: "/admin/finance", label: "Finance", icon: CircleDollarSign }
+  ],
+  finance_admin: [
+    { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/admin/users", label: "Users", icon: Users },
+    { href: "/admin/courses", label: "Courses", icon: BookOpen },
+    { href: "/admin/cohorts", label: "Cohorts", icon: GraduationCap },
+    { href: "/admin/attendance", label: "Attendance", icon: Users },
+    { href: "/admin/assessments", label: "Assessments", icon: ClipboardCheck },
+    { href: "/admin/finance", label: "Finance", icon: CircleDollarSign },
+    { href: "/admin/finance/cash-in", label: "Cash In", icon: CircleDollarSign },
+    { href: "/admin/finance/expenses/new", label: "Expense Requests", icon: ClipboardCheck },
+    { href: "/admin/finance/reports", label: "Finance Reports", icon: Newspaper }
   ],
   manager: [
     { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/admin/users", label: "Users", icon: Users },
     { href: "/admin/courses", label: "Courses", icon: BookOpen },
-    {
-      href: "/admin/users",
-      label: "Users",
-      icon: Users,
-      children: [
-        { href: "/admin/instructors", label: "Instructors", icon: Presentation },
-        { href: "/admin/students", label: "Students", icon: GraduationCap }
-      ]
-    },
+    { href: "/admin/cohorts", label: "Cohorts", icon: GraduationCap },
+    { href: "/admin/attendance", label: "Attendance", icon: Users },
+    { href: "/admin/assessments", label: "Assessments", icon: ClipboardCheck },
     {
       href: "/admin/approvals",
       label: "Approvals",
@@ -69,11 +85,7 @@ export const roleNavigation: Record<UserRole, NavItem[]> = {
         { href: "/admin/course-requests", label: "Add/Drop Requests", icon: ClipboardCheck },
         { href: "/admin/manager-approvals", label: "Manager Approvals", icon: ShieldCheck }
       ]
-    },
-    { href: "/admin/attendance", label: "Attendance", icon: Users },
-    { href: "/admin/assessments", label: "Assessments", icon: ClipboardCheck },
-    { href: "/admin/broadcasts", label: "Broadcasts", icon: Megaphone },
-    { href: "/profile", label: "My Profile", icon: UserCircle }
+    }
   ],
   instructor: [
     { href: "/instructor/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -84,9 +96,7 @@ export const roleNavigation: Record<UserRole, NavItem[]> = {
       label: "Assessments",
       icon: ClipboardCheck
     },
-    { href: "/instructor/broadcasts", label: "Broadcasts", icon: Megaphone },
-    { href: "/messages", label: "Messages", icon: Mail },
-    { href: "/profile", label: "My Profile", icon: UserCircle }
+    { href: "/messages", label: "Messages", icon: Mail }
   ],
   student: [
     { href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -96,9 +106,7 @@ export const roleNavigation: Record<UserRole, NavItem[]> = {
       label: "Assessments",
       icon: ClipboardCheck
     },
-    { href: "/student/broadcasts", label: "Broadcasts", icon: Megaphone },
-    { href: "/messages", label: "Messages", icon: Mail },
-    { href: "/profile", label: "My Profile", icon: UserCircle }
+    { href: "/messages", label: "Messages", icon: Mail }
   ]
 };
 

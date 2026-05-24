@@ -6,6 +6,12 @@ type CourseOption = {
   title: string;
 };
 
+type CohortOption = {
+  id: string;
+  name: string;
+  isActive: boolean;
+};
+
 type StudentRecord = {
   id: string;
   userId: string | null;
@@ -20,6 +26,7 @@ type StudentRecord = {
   username: string;
   status: UserStatus;
   cohort: string | null;
+  cohortId: string | null;
   enrollments: Array<{
     courseId: string;
     status: EnrollmentStatus;
@@ -29,10 +36,12 @@ type StudentRecord = {
 
 export function StudentRecordForm({
   student,
-  courses
+  courses,
+  cohorts
 }: {
   student: StudentRecord;
   courses: CourseOption[];
+  cohorts: CohortOption[];
 }) {
   const selectedCourseIds = new Set(student.enrollments.map((enrollment) => enrollment.courseId));
 
@@ -50,31 +59,31 @@ export function StudentRecordForm({
 
       <div className="record-grid">
         <label>
-          Full Name
+          Full Name <span className="required-mark">*</span>
           <input name="name" required defaultValue={student.name} />
         </label>
         <label>
-          Contact number
+          Contact number <span className="required-mark">*</span>
           <input name="contactNumber" required defaultValue={student.contactNumber || ""} />
         </label>
         <label>
-          Gender
+          Gender <span className="required-mark">*</span>
           <input name="gender" required defaultValue={student.gender || ""} />
         </label>
         <label>
-          Country of Residence
+          Country of Residence <span className="required-mark">*</span>
           <input name="country" required defaultValue={student.country || ""} />
         </label>
         <label>
-          City / State / Province
+          City / State / Province <span className="required-mark">*</span>
           <input name="city" required defaultValue={student.city || ""} />
         </label>
         <label>
-          Current Level of Education
+          Current Level of Education <span className="required-mark">*</span>
           <input name="educationLevel" required defaultValue={student.educationLevel || ""} />
         </label>
         <label>
-          Payment status
+          Payment status <span className="required-mark">*</span>
           <select name="paymentStatus" required defaultValue={student.paymentStatus || ""}>
             <option value="">Select payment status</option>
             <option value="FULL">Full</option>
@@ -82,19 +91,26 @@ export function StudentRecordForm({
           </select>
         </label>
         <label>
-          Email address
+          Email address <span className="required-mark">*</span>
           <input name="email" required type="email" defaultValue={student.email} />
         </label>
         <label>
-          Username
+          Username <span className="required-mark">*</span>
           <input name="username" required defaultValue={student.username} />
         </label>
         <label>
-          Cohort
-          <input name="cohort" required defaultValue={student.cohort || ""} placeholder="NPC1" />
+          Cohort <span className="required-mark">*</span>
+          <select name="cohortId" required defaultValue={student.cohortId || ""}>
+            <option value="">Select cohort</option>
+            {cohorts.map((cohort) => (
+              <option key={cohort.id} value={cohort.id}>
+                {cohort.name}{cohort.isActive ? "" : " (Inactive)"}
+              </option>
+            ))}
+          </select>
         </label>
         <label>
-          Account status
+          Account status <span className="required-mark">*</span>
           <select name="status" required defaultValue={student.status}>
             <option value="ACTIVE">Active</option>
             <option value="INACTIVE">Inactive</option>
@@ -107,19 +123,20 @@ export function StudentRecordForm({
       </div>
 
       <label className="course-select-block">
-        Course selection
-        <select
-          defaultValue={Array.from(selectedCourseIds)}
-          multiple
-          name="courseIds"
-          size={Math.min(Math.max(courses.length, 3), 8)}
-        >
+        Course selection <span className="required-mark">*</span>
+        <div className="course-checkboxes">
           {courses.map((course) => (
-            <option key={course.id} value={course.id}>
-              {course.title}
-            </option>
+            <label className="choice-row" key={course.id}>
+              <input
+                defaultChecked={selectedCourseIds.has(course.id)}
+                name="courseIds"
+                type="checkbox"
+                value={course.id}
+              />
+              <span>{course.title}</span>
+            </label>
           ))}
-        </select>
+        </div>
       </label>
       <p className="form-help">Select up to 3 available courses.</p>
 

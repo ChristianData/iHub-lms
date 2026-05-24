@@ -26,9 +26,9 @@ export default async function StudentDashboardPage() {
       prisma.broadcast.findMany({
         where: {
           OR: [
-            { author: { role: { in: [Role.ADMIN, Role.MANAGER] } }, courseId: null },
-            { author: { role: { in: [Role.ADMIN, Role.MANAGER] } }, audience: "All users" },
-            { author: { role: { in: [Role.ADMIN, Role.MANAGER] } }, audience: "Students" },
+            { author: { role: { in: [Role.ADMIN, Role.SENIOR_MANAGER, Role.MANAGER] } }, courseId: null },
+            { author: { role: { in: [Role.ADMIN, Role.SENIOR_MANAGER, Role.MANAGER] } }, audience: "All users" },
+            { author: { role: { in: [Role.ADMIN, Role.SENIOR_MANAGER, Role.MANAGER] } }, audience: "Students" },
             { courseId: { in: courseIds } }
           ]
         },

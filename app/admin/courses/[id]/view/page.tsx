@@ -10,7 +10,7 @@ type CourseViewPageProps = {
 };
 
 export default async function AdminCourseViewPage({ params }: CourseViewPageProps) {
-  const user = await requireUser(["ADMIN", "MANAGER"]);
+  const user = await requireUser(["ADMIN", "SENIOR_MANAGER", "FINANCE_ADMIN", "MANAGER"]);
   const { id } = await params;
   const [course, posts] = await Promise.all([
     prisma.course.findUnique({

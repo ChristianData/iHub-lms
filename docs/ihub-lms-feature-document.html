@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>iHub LMS Feature Document</title>
+    <style>
+      :root {
+        --black: #090909;
+        --charcoal: #181815;
+        --gold: #f5b900;
+        --soft-gold: #fff4c5;
+        --white: #ffffff;
+        --paper: #f6f5f1;
+        --ink: #202020;
+        --muted: #66645d;
+        --line: #dedbd2;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: Arial, Helvetica, sans-serif;
+        line-height: 1.55;
+      }
+
+      .cover {
+        background: var(--black);
+        color: var(--white);
+        padding: 56px 7vw 44px;
+        border-bottom: 8px solid var(--gold);
+      }
+
+      .brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 58px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .mark {
+        width: 58px;
+        height: 58px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #ffe86a, var(--gold));
+        display: grid;
+        place-items: center;
+        color: var(--black);
+        font-size: 38px;
+        font-weight: 900;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        line-height: 1.12;
+      }
+
+      h1 {
+        max-width: 850px;
+        font-size: clamp(2.5rem, 7vw, 5.4rem);
+        letter-spacing: 0;
+      }
+
+      .cover p {
+        max-width: 760px;
+        color: #e9e5d5;
+        font-size: 1.12rem;
+      }
+
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+        margin-top: 34px;
+      }
+
+      .meta div,
+      .card,
+      .screen,
+      .feature-table,
+      .flow {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.06);
+      }
+
+      .meta div {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.16);
+        padding: 16px;
+      }
+
+      .meta strong {
+        display: block;
+        color: var(--gold);
+        font-size: 0.82rem;
+        text-transform: uppercase;
+      }
+
+      main {
+        padding: 40px 7vw 70px;
+      }
+
+      section {
+        margin: 0 0 36px;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 2px solid var(--black);
+        padding-bottom: 12px;
+        margin-bottom: 18px;
+      }
+
+      .section-title span {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .card h3 {
+        margin-bottom: 8px;
+      }
+
+      .pill {
+        display: inline-block;
+        background: var(--soft-gold);
+        border: 1px solid #ead171;
+        border-radius: 999px;
+        color: #4a3900;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 5px 9px;
+        margin: 0 6px 8px 0;
+      }
+
+      .feature-table {
+        width: 100%;
+        border-collapse: collapse;
+        overflow: hidden;
+      }
+
+      .feature-table th {
+        background: var(--black);
+        color: var(--white);
+        text-align: left;
+      }
+
+      .feature-table th,
+      .feature-table td {
+        border-bottom: 1px solid var(--line);
+        padding: 12px 14px;
+        vertical-align: top;
+      }
+
+      .screen {
+        overflow: hidden;
+        margin-top: 16px;
+      }
+
+      .screen-top {
+        height: 44px;
+        background: var(--black);
+        color: var(--white);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+      }
+
+      .screen-body {
+        display: grid;
+        grid-template-columns: 210px 1fr;
+        min-height: 360px;
+      }
+
+      .sidebar {
+        background: var(--charcoal);
+        color: var(--white);
+        padding: 18px;
+      }
+
+      .side-item {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 8px;
+        color: #e8e3d4;
+        margin-bottom: 7px;
+      }
+
+      .side-item.active {
+        background: var(--gold);
+        color: var(--black);
+        font-weight: 700;
+      }
+
+      .mock-content {
+        padding: 20px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .stat {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px;
+        background: #fbfaf7;
+      }
+
+      .stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .stat strong {
+        font-size: 1.55rem;
+      }
+
+      .mock-row {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 0.8fr 0.9fr;
+        gap: 10px;
+        border-top: 1px solid var(--line);
+        padding: 12px 0;
+      }
+
+      .button {
+        background: var(--gold);
+        border: 0;
+        border-radius: 8px;
+        color: var(--black);
+        display: inline-block;
+        font-weight: 700;
+        padding: 9px 12px;
+      }
+
+      .button.dark {
+        background: var(--black);
+        color: var(--white);
+      }
+
+      .flow {
+        padding: 18px;
+      }
+
+      .flow-step {
+        display: grid;
+        grid-template-columns: 42px 1fr;
+        gap: 12px;
+        align-items: start;
+        border-bottom: 1px solid var(--line);
+        padding: 14px 0;
+      }
+
+      .flow-step:last-child {
+        border-bottom: 0;
+      }
+
+      .num {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--gold);
+        color: var(--black);
+        font-weight: 900;
+      }
+
+      .print-note {
+        background: #fff9dd;
+        border-left: 5px solid var(--gold);
+        padding: 14px 16px;
+        margin: 26px 0;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+
+        .cover,
+        section {
+          break-inside: avoid;
+        }
+
+        .screen {
+          box-shadow: none;
+        }
+      }
+
+      @media (max-width: 780px) {
+        .screen-body,
+        .stats,
+        .mock-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="cover">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="mark">H</div>
+          <div>
+            <strong>Innovations Hub Liberia</strong><br />
+            <span>Private Learning Management System</span>
+          </div>
+        </div>
+        <span class="pill">iHub LMS</span>
+      </div>
+      <h1>iHub LMS Feature Documentation</h1>
+      <p>
+        A detailed overview of the learning management platform built for
+        Innovations Hub Liberia, including roles, dashboards, course operations,
+        attendance, assessments, announcements, approvals, and database readiness.
+      </p>
+      <div class="meta">
+        <div><strong>App Name</strong>iHub LMS</div>
+        <div><strong>Local URL</strong>http://localhost:3001</div>
+        <div><strong>Database</strong>PostgreSQL / Neon</div>
+        <div><strong>Brand System</strong>White, Gold, Black</div>
+      </div>
+    </header>
+
+    <main>
+      <p class="print-note">
+        To save this as a PDF, open this HTML file in your browser and use
+        Print, then choose Save as PDF.
+      </p>
+
+      <section>
+        <div class="section-title">
+          <h2>Platform Summary</h2>
+          <span>Purpose and audience</span>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h3>Primary Purpose</h3>
+            <p>
+              iHub LMS is a private learning management system for managing
+              training programs, students, instructors, course materials,
+              attendance, assessments, announcements, and reporting workflows.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Target Users</h3>
+            <p>
+              The system supports Admins, Managers, Instructors, and Students
+              with role-specific access to the tools and records they need.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Deployment</h3>
+            <p>
+              The app runs locally on port 3001 and is prepared for Vercel
+              deployment using a Neon PostgreSQL database connection.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>Roles And Permissions</h2>
+          <span>Access model</span>
+        </div>
+        <table class="feature-table">
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Core Access</th>
+              <th>Restrictions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Admin</td>
+              <td>Full access to users, courses, attendance, assessments, broadcasts, approvals, profile, and records.</td>
+              <td>None within the current platform rules.</td>
+            </tr>
+            <tr>
+              <td>Manager</td>
+              <td>Admin-like access to operational dashboards, courses, students, instructors, assessments, broadcasts, and approvals.</td>
+              <td>Cannot create Managers. Instructor deletion requires Admin approval.</td>
+            </tr>
+            <tr>
+              <td>Instructor</td>
+              <td>Assigned courses, attendance recording, course content upload, course assessments, course announcements, profile, and messages.</td>
+              <td>Can only manage assigned courses and own course-related content.</td>
+            </tr>
+            <tr>
+              <td>Student</td>
+              <td>Enrolled courses, course materials, assessments, announcements, messages, profile, and add/drop requests.</td>
+              <td>View-only for most academic content. Add/drop course changes require Admin approval.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>Interface Demonstration</h2>
+          <span>Dashboard concept</span>
+        </div>
+        <div class="screen">
+          <div class="screen-top">
+            <strong>iHub LMS</strong>
+            <span>Christian Doe - Admin</span>
+          </div>
+          <div class="screen-body">
+            <aside class="sidebar">
+              <span class="side-item active">Dashboard</span>
+              <span class="side-item">Courses</span>
+              <span class="side-item">Users</span>
+              <span class="side-item">Approvals</span>
+              <span class="side-item">Attendance</span>
+              <span class="side-item">Assessments</span>
+              <span class="side-item">Broadcasts</span>
+            </aside>
+            <div class="mock-content">
+              <h2>Institution Overview</h2>
+              <div class="stats">
+                <div class="stat"><span>Active courses</span><strong>24</strong></div>
+                <div class="stat"><span>Students</span><strong>145</strong></div>
+                <div class="stat"><span>Instructors</span><strong>14</strong></div>
+                <div class="stat"><span>Attendance</span><strong>92%</strong></div>
+              </div>
+              <div class="mock-row">
+                <strong>Python Programming</strong>
+                <span>Bangali Kamara</span>
+                <span>Active</span>
+                <span><span class="button">View</span></span>
+              </div>
+              <div class="mock-row">
+                <strong>Advanced Excel</strong>
+                <span>Christian K. Doe</span>
+                <span>Active</span>
+                <span><span class="button dark">Edit</span></span>
+              </div>
+              <div class="mock-row">
+                <strong>Database Essentials</strong>
+                <span>Edwin Dormie</span>
+                <span>Active</span>
+                <span><span class="button">Attendance</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>Core Features</h2>
+          <span>Functional modules</span>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h3>Public Homepage</h3>
+            <p>Introduces Innovations Hub Liberia, highlights programs, displays available courses, and shows recent news/posts.</p>
+            <span class="pill">Public</span><span class="pill">Branding</span>
+          </article>
+          <article class="card">
+            <h3>Authentication</h3>
+            <p>Users sign in with email or username. Sessions are protected with secure server-side cookies and role-based redirects.</p>
+            <span class="pill">Login</span><span class="pill">Role Redirects</span>
+          </article>
+          <article class="card">
+            <h3>Dashboard Layout</h3>
+            <p>Clean responsive dashboard shell with sidebar navigation, top bar, role labels, profile access, and dark mode toggle.</p>
+            <span class="pill">Responsive</span><span class="pill">Dark Mode</span>
+          </article>
+          <article class="card">
+            <h3>Course Management</h3>
+            <p>Admins and Managers can create, edit, view, and delete courses. Courses include code, title, description, instructor, status, and add/drop controls.</p>
+            <span class="pill">Courses</span><span class="pill">Materials</span>
+          </article>
+          <article class="card">
+            <h3>Student Records</h3>
+            <p>Student records include contact details, gender, location, education level, username, payment status, cohort, and multiple course enrollments.</p>
+            <span class="pill">Profiles</span><span class="pill">Bulk CSV</span>
+          </article>
+          <article class="card">
+            <h3>Instructor Records</h3>
+            <p>Instructor records include focus area, assigned courses, contact data, profile information, and account status.</p>
+            <span class="pill">Instructors</span><span class="pill">Assigned Courses</span>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>Assessment System</h2>
+          <span>Builder, scoring, tracking</span>
+        </div>
+        <div class="flow">
+          <div class="flow-step">
+            <div class="num">1</div>
+            <div>
+              <h3>Assessment Summary</h3>
+              <p>Admin and Instructor users first see a dashboard of existing assessments with title, course, creator, question count, total points, completed submissions, pending students, creation date, and status.</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="num">2</div>
+            <div>
+              <h3>Draft Builder</h3>
+              <p>Users can create assessments as drafts, add unlimited questions, add/remove options, mark correct answers, assign points, preview, save draft, and publish.</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="num">3</div>
+            <div>
+              <h3>Student Submission</h3>
+              <p>Students only see published, open assessments for enrolled courses. Drafts are hidden and closed assessments cannot be submitted.</p>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="num">4</div>
+            <div>
+              <h3>Auto Scoring</h3>
+              <p>Submissions are automatically graded based on correct options. Scores, total points, student name, student ID, and submission timestamp are saved.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>Attendance System</h2>
+          <span>Recording and reporting</span>
+        </div>
+        <table class="feature-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Instructor Recording</td>
+              <td>Instructors record attendance per course session/date and mark each enrolled student Present or Absent.</td>
+            </tr>
+            <tr>
+              <td>Admin View</td>
+              <td>Admins and Managers view active courses first, then inspect the last three recorded attendance sessions for each course.</td>
+            </tr>
+            <tr>
+              <td>Student Details Links</td>
+              <td>Student name and ID links open detailed student records with attendance and assessment summaries.</td>
+            </tr>
+            <tr>
+              <td>Summary Totals</td>
+              <td>Each attendance session includes Present, Absent, and Total Enrolled counts.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>Broadcasts And Messages</h2>
+          <span>Communication</span>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h3>Admin and Manager Announcements</h3>
+            <p>System-wide posts can target all users, students, instructors, or a specific course. Attachments can include PDFs, images, or links.</p>
+          </article>
+          <article class="card">
+            <h3>Instructor Course Posts</h3>
+            <p>Instructors create course-specific posts. Students only see instructor announcements for courses they are enrolled in.</p>
+          </article>
+          <article class="card">
+            <h3>Message Inbox</h3>
+            <p>Instructor and Student dashboards include a Messages section with unread counts and read/unread tracking for visible broadcasts.</p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>Approvals</h2>
+          <span>Governance workflows</span>
+        </div>
+        <table class="feature-table">
+          <thead>
+            <tr>
+              <th>Approval Type</th>
+              <th>Submitted By</th>
+              <th>Reviewed By</th>
+              <th>Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Student Add Course</td>
+              <td>Student</td>
+              <td>Admin or Manager</td>
+              <td>Approved requests enroll the student into the selected course.</td>
+            </tr>
+            <tr>
+              <td>Student Drop Course</td>
+              <td>Student</td>
+              <td>Admin or Manager</td>
+              <td>Approved requests remove the student from the selected course.</td>
+            </tr>
+            <tr>
+              <td>Instructor Deletion</td>
+              <td>Manager</td>
+              <td>Admin</td>
+              <td>Approved requests delete the instructor and unassign their courses.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>Data And Deployment</h2>
+          <span>Technical foundation</span>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h3>Database</h3>
+            <p>The app uses PostgreSQL through Prisma ORM. The current deployment target is Neon PostgreSQL for Vercel hosting.</p>
+          </article>
+          <article class="card">
+            <h3>Security</h3>
+            <p>Passwords are securely hashed. Users authenticate through server-side login and role permissions are enforced on protected pages and actions.</p>
+          </article>
+          <article class="card">
+            <h3>Vercel Readiness</h3>
+            <p>The build command runs Prisma generation before Next.js build. The app uses environment variables for database and session secrets.</p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>Recommended Next Improvements</h2>
+          <span>Future roadmap</span>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h3>Production Authentication</h3>
+            <p>Add password reset, email verification, first-login password change enforcement, and optional two-factor authentication for Admins and Managers.</p>
+          </article>
+          <article class="card">
+            <h3>Reporting</h3>
+            <p>Add downloadable reports for attendance, assessment scores, student progress, course completion, payment status, and cohort performance.</p>
+          </article>
+          <article class="card">
+            <h3>Notifications</h3>
+            <p>Add email or WhatsApp notifications for broadcasts, assessment deadlines, approvals, and attendance alerts.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

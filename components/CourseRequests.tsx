@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { createCourseRequestAction, reviewCourseRequestAction } from "@/app/course-requests/actions";
-import { formatDateTime, formatStatus } from "@/lib/lms";
+import { formatStatus } from "@/lib/lms";
 
 type RequestRow = {
   id: string;
+  publicId: string | null;
   type: string;
   reason: string;
   status: string;
-  createdAt: Date;
+  createdAtLabel: string;
   student: { id: string; name: string; userId: string | null; username: string };
   course: { id: string; title: string };
 };
@@ -75,6 +76,7 @@ export function AdminCourseRequestsTable({ requests }: { requests: RequestRow[] 
         <thead>
           <tr>
             <th>Student</th>
+            <th>Request ID</th>
             <th>User ID</th>
             <th>Course</th>
             <th>Type</th>
@@ -88,11 +90,12 @@ export function AdminCourseRequestsTable({ requests }: { requests: RequestRow[] 
           {filteredRequests.map((request) => (
             <tr key={request.id}>
               <td><Link href={`/students/${request.student.id}/details`}>{request.student.name}</Link></td>
+              <td>{request.publicId || "Pending"}</td>
               <td><Link href={`/students/${request.student.id}/details`}>{request.student.userId || request.student.username}</Link></td>
               <td>{request.course.title}</td>
               <td>{formatStatus(request.type)}</td>
               <td>{request.reason}</td>
-              <td>{formatDateTime(request.createdAt)}</td>
+              <td>{request.createdAtLabel}</td>
               <td><span className="status">{formatStatus(request.status)}</span></td>
               <td>
                 {request.status === "PENDING" ? (
@@ -112,7 +115,7 @@ export function AdminCourseRequestsTable({ requests }: { requests: RequestRow[] 
           ))}
           {!filteredRequests.length ? (
             <tr>
-              <td colSpan={8}>No add/drop requests match the selected filters.</td>
+              <td colSpan={9}>No add/drop requests match the selected filters.</td>
             </tr>
           ) : null}
         </tbody>

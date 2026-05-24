@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { AttendanceStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
+import { idPrefixes, nextSystemId } from "@/lib/systemIds";
 
 function required(formData: FormData, key: string) {
   const value = String(formData.get(key) || "").trim();
@@ -43,6 +44,7 @@ export async function recordAttendanceAction(formData: FormData) {
   await prisma.$transaction(async (tx) => {
     const session = await tx.attendanceSession.create({
       data: {
+        publicId: await nextSystemId(idPrefixes.ATTENDANCE_SESSION, tx),
         title,
         date,
         courseId
@@ -50,17 +52,18 @@ export async function recordAttendanceAction(formData: FormData) {
     });
 
     await tx.attendanceRecord.createMany({
-      data: course.enrollments.map((enrollment) => {
+      data: await Promise.all(course.enrollments.map(async (enrollment) => {
         const rawStatus = String(formData.get(`attendance_${enrollment.studentId}`) || "ABSENT");
 
         return {
+          publicId: await nextSystemId(idPrefixes.ATTENDANCE_RECORD, tx),
           sessionId: session.id,
           studentId: enrollment.studentId,
           studentName: enrollment.student.name,
           status: rawStatus === "PRESENT" ? AttendanceStatus.PRESENT : AttendanceStatus.ABSENT,
           recordedById: user.id
         };
-      })
+      }))
     });
   });
 

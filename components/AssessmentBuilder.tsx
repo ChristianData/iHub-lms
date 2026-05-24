@@ -30,8 +30,7 @@ type InitialAssessment = {
 
 function dateValue(date: string | null) {
   if (!date) return "";
-  const parsed = new Date(date);
-  return new Date(parsed.getTime() - parsed.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  return date.slice(0, 16);
 }
 
 export function AssessmentBuilder({

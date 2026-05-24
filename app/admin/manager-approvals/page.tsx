@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 
 export default async function ManagerApprovalsPage() {
-  const user = await requireUser(["ADMIN", "MANAGER"]);
+  const user = await requireUser(["ADMIN", "SENIOR_MANAGER", "FINANCE_ADMIN", "MANAGER"]);
   const isAdmin = user.role === "ADMIN";
   const where = isAdmin ? {} : { managerId: user.id };
   const [requests, pending, approved, rejected] = await Promise.all([

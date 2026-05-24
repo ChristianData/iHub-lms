@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { CourseRequestStatus, CourseRequestType, EnrollmentStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
+import { idPrefixes, nextSystemId } from "@/lib/systemIds";
 
 function required(formData: FormData, key: string) {
   const value = String(formData.get(key) || "").trim();
@@ -23,7 +24,13 @@ export async function createCourseRequestAction(formData: FormData) {
   if (type === "DROP" && !course.allowDropRequests) throw new Error("Drop requests are disabled for this course.");
 
   await prisma.courseRequest.create({
-    data: { studentId: user.id, courseId, type, reason }
+    data: {
+      publicId: await nextSystemId(idPrefixes.COURSE_REQUEST),
+      studentId: user.id,
+      courseId,
+      type,
+      reason
+    }
   });
   revalidatePath("/student/courses");
 }
@@ -40,7 +47,12 @@ export async function reviewCourseRequestAction(formData: FormData) {
       await tx.enrollment.upsert({
         where: { studentId_courseId: { studentId: request.studentId, courseId: request.courseId } },
         update: { status: EnrollmentStatus.ACTIVE },
-        create: { studentId: request.studentId, courseId: request.courseId, status: EnrollmentStatus.ACTIVE }
+        create: {
+          publicId: await nextSystemId(idPrefixes.ENROLLMENT, tx),
+          studentId: request.studentId,
+          courseId: request.courseId,
+          status: EnrollmentStatus.ACTIVE
+        }
       });
     }
     if (decision === "APPROVED" && request.type === "DROP") {

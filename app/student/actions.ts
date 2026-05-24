@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
+import { idPrefixes, nextSystemId } from "@/lib/systemIds";
 import { SubmissionStatus } from "@prisma/client";
 
 export async function submitAssessmentAction(formData: FormData) {
@@ -25,6 +26,7 @@ export async function submitAssessmentAction(formData: FormData) {
       submittedAt: new Date()
     },
     create: {
+      publicId: await nextSystemId(idPrefixes.SUBMISSION),
       assessmentId,
       studentId: user.id,
       status: SubmissionStatus.SUBMITTED,

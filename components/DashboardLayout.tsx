@@ -1,8 +1,10 @@
 import type { Role } from "@prisma/client";
 import { Brand } from "@/components/Brand";
+import { FormLoadingGuard } from "@/components/FormLoadingGuard";
 import { LogoutButton } from "@/components/LogoutButton";
 import { roleLabels, type UserRole } from "@/lib/auth";
 import { roleNavigation } from "@/lib/navigation";
+import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 
 type DashboardLayoutProps = {
@@ -11,6 +13,7 @@ type DashboardLayoutProps = {
   title: string;
   currentPath: string;
   user: {
+    id?: string;
     name: string;
     email: string;
   };
@@ -21,7 +24,38 @@ function normalizeRole(role: UserRole | Role): UserRole {
   return role.toLowerCase() as UserRole;
 }
 
-export function DashboardLayout({
+function broadcastHref(role: UserRole) {
+  if (role === "instructor") return "/instructor/broadcasts";
+  if (role === "student") return "/student/broadcasts";
+  return "/admin/broadcasts";
+}
+
+async function pendingApprovalCount(role: UserRole, userId?: string) {
+  if (!userId) return 0;
+
+  const canApproveExpense = role === "admin" || role === "senior_manager";
+  const [courseRequests, managerRequests, expenseRequests] = await Promise.all([
+    role === "admin" || role === "senior_manager" || role === "finance_admin" || role === "manager"
+      ? prisma.courseRequest.count({ where: { status: "PENDING" } })
+      : 0,
+    role === "admin"
+      ? prisma.managerApprovalRequest.count({ where: { status: "PENDING" } })
+      : 0,
+    canApproveExpense
+      ? prisma.expenseRequest.count({
+          where: {
+            status: { in: ["PENDING", "PARTIALLY_APPROVED"] },
+            requestedById: { not: userId },
+            approvals: { none: { approverId: userId } }
+          }
+        })
+      : 0
+  ]);
+
+  return courseRequests + managerRequests + expenseRequests;
+}
+
+export async function DashboardLayout({
   children,
   role,
   title,
@@ -31,9 +65,11 @@ export function DashboardLayout({
 }: DashboardLayoutProps) {
   const normalizedRole = normalizeRole(role);
   const navItems = roleNavigation[normalizedRole];
+  const approvalsCount = await pendingApprovalCount(normalizedRole, user.id);
 
   return (
     <div className="dashboard-shell">
+      <FormLoadingGuard />
       <aside className="sidebar">
         <Brand />
         <nav className="side-nav" aria-label={`${roleLabels[normalizedRole]} navigation`}>
@@ -47,6 +83,7 @@ export function DashboardLayout({
                 <summary className={`side-link${isActive ? " active" : ""}`}>
                   <Icon size={18} strokeWidth={2.4} />
                   {item.label}
+                  {item.label === "Approvals" && approvalsCount ? <span className="nav-badge">{approvalsCount}</span> : null}
                 </summary>
                 <div className="side-subnav">
                   {item.children.map((child) => {
@@ -92,6 +129,17 @@ export function DashboardLayout({
             </div>
           </div>
           <div className="topbar-actions">
+            <Link className="button secondary compact" href="/tour-guide" target="_blank">
+              Download Tour
+            </Link>
+            {normalizedRole !== "finance_admin" ? (
+              <Link className="button secondary compact" href={broadcastHref(normalizedRole)}>
+                Broadcasts
+              </Link>
+            ) : null}
+            <Link className="button secondary compact" href="/profile">
+              My Profile
+            </Link>
             {typeof unreadCount === "number" ? (
               <Link className="button secondary compact" href="/messages">
                 Messages ({unreadCount})

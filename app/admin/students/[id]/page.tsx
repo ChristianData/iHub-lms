@@ -10,9 +10,9 @@ type StudentDetailsPageProps = {
 };
 
 export default async function StudentDetailsPage({ params }: StudentDetailsPageProps) {
-  const user = await requireUser(["ADMIN", "MANAGER"]);
+  const user = await requireUser(["ADMIN", "SENIOR_MANAGER", "FINANCE_ADMIN", "MANAGER"]);
   const { id } = await params;
-  const [student, courses] = await Promise.all([
+  const [student, courses, cohorts] = await Promise.all([
     prisma.user.findFirst({
       where: { id, role: "STUDENT" },
       include: {
@@ -22,7 +22,8 @@ export default async function StudentDetailsPage({ params }: StudentDetailsPageP
         }
       }
     }),
-    prisma.course.findMany({ orderBy: { title: "asc" } })
+    prisma.course.findMany({ orderBy: { title: "asc" } }),
+    prisma.cohort.findMany({ orderBy: [{ isActive: "desc" }, { name: "asc" }] })
   ]);
 
   if (!student) {
@@ -39,7 +40,7 @@ export default async function StudentDetailsPage({ params }: StudentDetailsPageP
       <div style={{ marginBottom: 18 }}>
         <Link className="button secondary" href="/admin/students">Back to students</Link>
       </div>
-      <StudentRecordForm courses={courses} student={student} />
+      <StudentRecordForm cohorts={cohorts} courses={courses} student={student} />
     </DashboardLayout>
   );
 }

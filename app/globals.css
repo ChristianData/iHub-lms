@@ -374,6 +374,22 @@ select {
   margin-bottom: 18px;
 }
 
+.form-grid label {
+  display: grid;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-weight: 800;
+}
+
+.full-span {
+  grid-column: 1 / -1;
+}
+
+.required-mark {
+  color: #c82121;
+  font-weight: 900;
+}
+
 .form-grid h2 {
   margin: 0;
   font-size: 1.15rem;
@@ -520,6 +536,22 @@ select {
   padding: 10px;
 }
 
+.course-checkboxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 0;
+  padding: 14px;
+}
+
+.course-checkboxes legend {
+  color: var(--ink-soft);
+  font-weight: 900;
+  padding: 0 6px;
+}
+
 .current-enrollments {
   border-top: 1px solid var(--line);
   padding-top: 14px;
@@ -533,6 +565,23 @@ select {
 .current-enrollments p {
   margin: 6px 0;
   color: var(--muted);
+}
+
+.expense-items {
+  display: grid;
+  gap: 12px;
+}
+
+.expense-item-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) minmax(90px, 0.6fr) minmax(120px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.report-brand {
+  width: max-content;
+  color: var(--foreground);
 }
 
 .content-upload-form {
@@ -676,6 +725,16 @@ select {
   padding: 12px;
 }
 
+.form-success {
+  border: 1px solid #a8d8b9;
+  border-radius: 8px;
+  background: #effaf2;
+  color: #137333;
+  font-weight: 700;
+  margin: 16px 0 0;
+  padding: 12px;
+}
+
 .dashboard-shell {
   display: grid;
   min-height: 100vh;
@@ -734,6 +793,25 @@ select {
   padding: 12px;
 }
 
+.nav-badge {
+  margin-left: auto;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.72;
+}
+
 .side-link.active,
 .side-link:hover {
   background: rgba(255, 255, 255, 0.1);
@@ -762,6 +840,138 @@ select {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.section-heading .page-title {
+  margin-bottom: 0;
+}
+
+.action-strip,
+.filter-row {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.filter-row label {
+  display: grid;
+  gap: 6px;
+  min-width: 220px;
+  color: var(--ink-soft);
+  font-weight: 800;
+}
+
+.chart-card {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.bar-chart {
+  display: grid;
+  gap: 12px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(180px, 3fr) 48px;
+  align-items: center;
+  gap: 12px;
+}
+
+.bar-track {
+  overflow: hidden;
+  height: 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 18%, var(--panel));
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), #111);
+}
+
+:root[data-theme="dark"] .bar-fill {
+  background: linear-gradient(90deg, var(--primary), #fff6d8);
+}
+
+.stacked-bar-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(220px, 3fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.stacked-bars {
+  display: grid;
+  gap: 6px;
+}
+
+.bar-fill.completed,
+.bar-fill.pending,
+.bar-fill.total {
+  min-height: 24px;
+  border-radius: 999px;
+  padding-left: 8px;
+  font-weight: 800;
+}
+
+.bar-fill.completed {
+  background: #2f9e44;
+  color: #fff;
+}
+
+.bar-fill.pending {
+  background: #f3bd19;
+  color: #111;
+}
+
+.bar-fill.total {
+  background: #111;
+  color: #fff;
+}
+
+.print-report {
+  display: grid;
+  gap: 18px;
+}
+
+.print-report h1 {
+  margin: 0;
+}
+
+@media print {
+  .sidebar,
+  .topbar,
+  .theme-toggle,
+  .no-print {
+    display: none !important;
+  }
+
+  .dashboard-shell {
+    display: block;
+  }
+
+  .content {
+    padding: 0;
+  }
+
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
 }
 
 .icon-button {
@@ -828,6 +1038,26 @@ select {
   margin-bottom: 22px;
 }
 
+.role-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.role-card {
+  display: grid;
+  gap: 14px;
+  align-content: space-between;
+}
+
+.role-card h2 {
+  margin: 4px 0 0;
+}
+
+.role-card p {
+  color: var(--muted);
+}
+
 .stat {
   border-left: 5px solid var(--primary);
 }
@@ -868,6 +1098,16 @@ th {
   color: #745500;
   font-weight: 800;
   padding: 6px 10px;
+}
+
+.status-pending {
+  background: #fff3b0;
+  color: #6f5100;
+}
+
+.status-completed {
+  background: #dff8df;
+  color: #17652b;
 }
 
 .theme-toggle {

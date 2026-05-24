@@ -2,11 +2,18 @@ import { AssessmentSummaryTable } from "@/components/AssessmentSummaryTable";
 import { AssessmentTrackingPanels } from "@/components/AssessmentPanels";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { Stats } from "@/components/PageBlocks";
+import { uploadAssessmentCsvAction } from "@/app/assessments/actions";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
+import Link from "next/link";
 
-export default async function AdminAssessmentsPage() {
-  const user = await requireUser(["ADMIN", "MANAGER"]);
+type AdminAssessmentsPageProps = {
+  searchParams?: Promise<{ error?: string; success?: string }>;
+};
+
+export default async function AdminAssessmentsPage({ searchParams }: AdminAssessmentsPageProps) {
+  const user = await requireUser(["ADMIN", "SENIOR_MANAGER", "FINANCE_ADMIN", "MANAGER"]);
+  const params = (await searchParams) || {};
   const now = new Date().toISOString();
   const [open, drafts, submitted, assessments] = await Promise.all([
     prisma.assessment.count({ where: { status: "OPEN" } }),
@@ -37,7 +44,10 @@ export default async function AdminAssessmentsPage() {
 
   return (
     <DashboardLayout currentPath="/admin/assessments" role={user.role} title="Admin assessments" user={user}>
-      <h1 className="page-title">Assessments</h1>
+      <div className="section-heading">
+        <h1 className="page-title">Assessments</h1>
+        <Link className="button secondary" href="/admin/reports/assessments">Assessment Reports</Link>
+      </div>
       <Stats
         items={[
           { label: "Published", value: open },
@@ -46,6 +56,19 @@ export default async function AdminAssessmentsPage() {
           { label: "Assessments", value: assessments.length }
         ]}
       />
+      {params.error ? <p className="form-error">{params.error}</p> : null}
+      {params.success ? <p className="form-success">{params.success}</p> : null}
+      <article className="card form-grid">
+        <h2>Assessment CSV import</h2>
+        <p className="form-help">Download the template, keep one question per row, then upload the completed CSV.</p>
+        <div className="row-actions">
+          <Link className="button secondary" href="/admin/assessments/template.csv">Download Assessment CSV Template</Link>
+        </div>
+        <form action={uploadAssessmentCsvAction} className="row-actions">
+          <input accept=".csv,text/csv" name="assessmentCsv" required type="file" />
+          <button className="button" type="submit">Upload Assessment CSV</button>
+        </form>
+      </article>
       <AssessmentSummaryTable
         assessments={assessments}
         editBaseHref="/admin/assessments/edit"

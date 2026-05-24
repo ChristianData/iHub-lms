@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 
 export default async function AdminAttendancePage() {
-  const user = await requireUser(["ADMIN", "MANAGER"]);
+  const user = await requireUser(["ADMIN", "SENIOR_MANAGER", "FINANCE_ADMIN", "MANAGER"]);
   const [courses, activeCourses, enrolled, sessions] = await Promise.all([
     prisma.course.findMany({
       where: { status: "ACTIVE" },

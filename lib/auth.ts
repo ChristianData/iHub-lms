@@ -1,4 +1,4 @@
-export type UserRole = "admin" | "manager" | "instructor" | "student";
+export type UserRole = "admin" | "senior_manager" | "finance_admin" | "manager" | "instructor" | "student";
 
 export type SessionUser = {
   name: string;
@@ -9,6 +9,8 @@ export type SessionUser = {
 
 export const roleLabels: Record<UserRole, string> = {
   admin: "Admin",
+  senior_manager: "Senior Manager",
+  finance_admin: "Finance Admin",
   manager: "Manager",
   instructor: "Instructor",
   student: "Student"
@@ -26,6 +28,18 @@ export const demoUsers: Record<UserRole, SessionUser> = {
     email: "manager@innovationshub.lr",
     username: "manager",
     role: "manager"
+  },
+  senior_manager: {
+    name: "Senior Manager",
+    email: "senior.manager@innovationshub.lr",
+    username: "senior_manager",
+    role: "senior_manager"
+  },
+  finance_admin: {
+    name: "Finance Admin",
+    email: "finance@innovationshub.lr",
+    username: "finance_admin",
+    role: "finance_admin"
   },
   instructor: {
     name: "Samuel Kromah",
@@ -54,7 +68,7 @@ export function getDemoUser(role: UserRole = "admin") {
 
 export function canAccessPath(role: UserRole, pathname: string) {
   if (pathname.startsWith("/admin")) {
-    return role === "admin" || role === "manager";
+    return role === "admin" || role === "senior_manager" || role === "manager" || role === "finance_admin";
   }
 
   if (pathname.startsWith("/instructor")) {
@@ -69,5 +83,13 @@ export function canAccessPath(role: UserRole, pathname: string) {
 }
 
 export function defaultDashboardFor(role: UserRole) {
+  if (role === "finance_admin") {
+    return "/admin/finance";
+  }
+
+  if (role === "senior_manager") {
+    return "/admin/dashboard";
+  }
+
   return `/${role}/dashboard`;
 }

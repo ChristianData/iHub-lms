@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { BroadcastStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
+import { idPrefixes, nextSystemId } from "@/lib/systemIds";
 
 function required(formData: FormData, key: string) {
   const value = String(formData.get(key) || "").trim();
@@ -58,6 +59,7 @@ export async function createBroadcastPostAction(formData: FormData) {
   const attachment = await saveAttachment(formData);
   await prisma.broadcast.create({
     data: {
+      publicId: await nextSystemId(idPrefixes.BROADCAST),
       title: required(formData, "title"),
       message: required(formData, "message"),
       audience,

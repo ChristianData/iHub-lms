@@ -3,7 +3,7 @@ import { Role } from "@prisma/client";
 
 export async function visibleBroadcastWhere(user: { id: string; role: Role }) {
   if (user.role === "ADMIN" || user.role === "MANAGER") return {};
-  const systemAuthorRoles = [Role.ADMIN, Role.MANAGER];
+  const systemAuthorRoles = [Role.ADMIN, Role.SENIOR_MANAGER, Role.MANAGER];
   if (user.role === "INSTRUCTOR") {
     return {
       OR: [

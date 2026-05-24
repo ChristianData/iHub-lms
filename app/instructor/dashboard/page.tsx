@@ -24,9 +24,9 @@ export default async function InstructorDashboardPage() {
       prisma.broadcast.findMany({
         where: {
           OR: [
-            { author: { role: { in: [Role.ADMIN, Role.MANAGER] } }, courseId: null },
-            { author: { role: { in: [Role.ADMIN, Role.MANAGER] } }, audience: "All users" },
-            { author: { role: { in: [Role.ADMIN, Role.MANAGER] } }, audience: "Instructors" },
+            { author: { role: { in: [Role.ADMIN, Role.SENIOR_MANAGER, Role.MANAGER] } }, courseId: null },
+            { author: { role: { in: [Role.ADMIN, Role.SENIOR_MANAGER, Role.MANAGER] } }, audience: "All users" },
+            { author: { role: { in: [Role.ADMIN, Role.SENIOR_MANAGER, Role.MANAGER] } }, audience: "Instructors" },
             { course: { instructorId: user.id } }
           ]
         },

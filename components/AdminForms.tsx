@@ -1,6 +1,7 @@
 import {
   createBroadcastAction,
   createCourseAction,
+  createCohortAction,
   createInstructorAction,
   createManagerAction,
   createStudentAction,
@@ -13,12 +14,16 @@ type Option = {
   label: string;
 };
 
+function RequiredMark() {
+  return <span className="required-mark" aria-label="required">*</span>;
+}
+
 export function CourseForm({ instructors }: { instructors: Option[] }) {
   return (
     <form action={createCourseAction} className="card form-grid">
       <h2>Create course</h2>
-      <input name="code" placeholder="WEB-201" required />
-      <input name="title" placeholder="Course title" required />
+      <label>Course code <RequiredMark /><input name="code" placeholder="WEB-201" required /></label>
+      <label>Course title <RequiredMark /><input name="title" placeholder="Course title" required /></label>
       <input name="initialCoursePassword" placeholder="Instructor course password" />
       <label className="choice-row"><input name="allowAddRequests" type="checkbox" defaultChecked /> Allow Add Request</label>
       <label className="choice-row"><input name="allowDropRequests" type="checkbox" defaultChecked /> Allow Drop Request</label>
@@ -30,8 +35,31 @@ export function CourseForm({ instructors }: { instructors: Option[] }) {
           </option>
         ))}
       </select>
-      <textarea name="description" placeholder="Course description" required />
+      <label className="full-span">Description <RequiredMark /><textarea name="description" placeholder="Course description" required /></label>
       <button className="button" type="submit">Create course</button>
+    </form>
+  );
+}
+
+export function CohortForm({ courses }: { courses: Option[] }) {
+  return (
+    <form action={createCohortAction} className="card form-grid">
+      <h2>Create cohort</h2>
+      <label>Cohort name <RequiredMark /><input name="name" placeholder="NPC1" required /></label>
+      <label>Start date <RequiredMark /><input name="startDate" required type="date" /></label>
+      <label>End date <RequiredMark /><input name="endDate" required type="date" /></label>
+      <label className="choice-row"><input name="isActive" type="checkbox" defaultChecked /> Active cohort</label>
+      <fieldset className="course-checkboxes full-span">
+        <legend>Courses in cohort</legend>
+        {courses.map((course) => (
+          <label className="choice-row" key={course.id}>
+            <input name="cohortCourseIds" type="checkbox" value={course.id} />
+            <span>{course.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p className="form-help full-span">Active status is controlled only by this checkbox, not by start or end dates.</p>
+      <button className="button" type="submit">Create cohort</button>
     </form>
   );
 }
@@ -40,10 +68,10 @@ export function InstructorForm() {
   return (
     <form action={createInstructorAction} className="card form-grid">
       <h2>Add instructor</h2>
-      <input name="name" placeholder="Full name" required />
-      <input name="email" placeholder="Email" required type="email" />
-      <input name="username" placeholder="Username" required />
-      <input name="focus" placeholder="Focus area" required />
+      <label>Full name <RequiredMark /><input name="name" placeholder="Full name" required /></label>
+      <label>Email <RequiredMark /><input name="email" placeholder="Email" required type="email" /></label>
+      <label>Username <RequiredMark /><input name="username" placeholder="Username" required /></label>
+      <label>Focus area <RequiredMark /><input name="focus" placeholder="Focus area" required /></label>
       <input name="password" placeholder="Temporary password" type="password" />
       <button className="button" type="submit">Add instructor</button>
     </form>
@@ -54,9 +82,9 @@ export function ManagerForm() {
   return (
     <form action={createManagerAction} className="card form-grid">
       <h2>Add manager</h2>
-      <input name="name" placeholder="Full name" required />
-      <input name="email" placeholder="Email" required type="email" />
-      <input name="username" placeholder="Username" required />
+      <label>Full name <RequiredMark /><input name="name" placeholder="Full name" required /></label>
+      <label>Email <RequiredMark /><input name="email" placeholder="Email" required type="email" /></label>
+      <label>Username <RequiredMark /><input name="username" placeholder="Username" required /></label>
       <input name="contactNumber" placeholder="Contact number" />
       <input name="country" placeholder="Country" />
       <input name="city" placeholder="City / State / Province" />
@@ -66,32 +94,43 @@ export function ManagerForm() {
   );
 }
 
-export function StudentForm({ courses }: { courses: Option[] }) {
+export function StudentForm({ courses, cohorts }: { courses: Option[]; cohorts: Option[] }) {
   return (
     <form action={createStudentAction} className="card form-grid">
       <h2>Add student</h2>
-      <input name="name" placeholder="Full name" required />
-      <input name="contactNumber" placeholder="Contact number" required />
-      <input name="email" placeholder="Email" required type="email" />
-      <input name="gender" placeholder="Gender" required />
-      <input name="country" placeholder="Country of Residence" required />
-      <input name="city" placeholder="City / State / Province" required />
-      <input name="educationLevel" placeholder="Current Level of Education" required />
-      <input name="username" placeholder="Username" required />
-      <select name="paymentStatus" required>
-        <option value="">Payment status</option>
-        <option value="FULL">Full</option>
-        <option value="PARTIAL">Partial</option>
-      </select>
-      <input name="cohort" placeholder="Cohort, e.g. NPC1" required />
-      <select multiple name="courseIds" size={Math.min(Math.max(courses.length, 3), 6)}>
+      <label>Full name <RequiredMark /><input name="name" placeholder="Full name" required /></label>
+      <label>Contact number / WhatsApp <RequiredMark /><input name="contactNumber" placeholder="Contact number" required /></label>
+      <label>Email <RequiredMark /><input name="email" placeholder="Email" required type="email" /></label>
+      <label>Gender <RequiredMark /><input name="gender" placeholder="Gender" required /></label>
+      <label>Country of Residence <RequiredMark /><input name="country" placeholder="Country of Residence" required /></label>
+      <label>City / State / Province <RequiredMark /><input name="city" placeholder="City / State / Province" required /></label>
+      <label>Current Level of Education <RequiredMark /><input name="educationLevel" placeholder="Current Level of Education" required /></label>
+      <label>Username <RequiredMark /><input name="username" placeholder="Username" required /></label>
+      <label>Payment status <RequiredMark />
+        <select name="paymentStatus" required>
+          <option value="">Payment status</option>
+          <option value="FULL">Full</option>
+          <option value="PARTIAL">Partial</option>
+        </select>
+      </label>
+      <label>Cohort <RequiredMark />
+        <select name="cohortId" required>
+          <option value="">Select active cohort</option>
+          {cohorts.map((cohort) => (
+            <option key={cohort.id} value={cohort.id}>{cohort.label}</option>
+          ))}
+        </select>
+      </label>
+      <fieldset className="course-checkboxes full-span">
+        <legend>Course selection <RequiredMark /></legend>
         {courses.map((course) => (
-          <option key={course.id} value={course.id}>
-            {course.label}
-          </option>
+          <label className="choice-row" key={course.id}>
+            <input name="courseIds" type="checkbox" value={course.id} />
+            <span>{course.label}</span>
+          </label>
         ))}
-      </select>
-      <p className="form-help">Select up to 3 courses.</p>
+      </fieldset>
+      <p className="form-help full-span">Select up to 3 courses.</p>
       <input name="password" placeholder="Temporary password" type="password" />
       <button className="button" type="submit">Add student</button>
     </form>
